@@ -64,6 +64,42 @@ any of the existing resources, and how they're linked in [`provider.go`][].
 You'll have to implement the basic `CRUD` operations, and if possible, **do
 implement importing as well**.
 
+### Building and using a local build
+
+Building requires the Go version declared in [`go.mod`][]. With Go 1.21 or
+later installed, the right toolchain is downloaded automatically.
+
+```bash
+make build
+```
+
+To make Terraform use this binary instead of the one from the registry, add a
+`dev_overrides` block to `~/.terraformrc`, pointing at this repository:
+
+```hcl
+provider_installation {
+  dev_overrides {
+    "Sighery/njalla" = "/path/to/terraform-provider-njalla"
+  }
+  direct {}
+}
+```
+
+Terraform then prints a warning that overrides are active; `terraform init`
+is not needed for the overridden provider. Remove the block to go back to the
+registry version.
+
+### Unit tests
+
+Unit tests don't need any credentials or network access, and run with:
+
+```bash
+go test ./...
+```
+
+[`http_client_test.go`][] covers the HTTP client that retries rate-limited
+(`429`), failing (`5xx`) and non-JSON responses from the Njalla API.
+
 ### Acceptance tests
 
 After adding your new resource (or before), **add acceptance tests**.
@@ -143,6 +179,8 @@ configured GPG key.
 [`docs/`]: docs/
 [`resource_record_txt.go`]: njalla/resource_record_txt.go
 [`provider.go`]: njalla/provider.go
+[`go.mod`]: go.mod
+[`http_client_test.go`]: njalla/http_client_test.go
 [Terraform provider acceptance tests documentation]: https://www.terraform.io/docs/extend/testing/acceptance-tests/index.html
 [Terraform provider acceptance tests article]: https://medium.com/spaceapetech/creating-a-terraform-provider-part-2-1346f89f082c
 [Action Test]: .github/workflows/test.yml
