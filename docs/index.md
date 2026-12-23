@@ -71,6 +71,25 @@ $ export NJALLA_API_TOKEN='my-api-token'
 * `api_token` - (Optional) This is the Njalla API token. It must be provided,
   but it can also be sourced from the `NJALLA_API_TOKEN` environment variable.
 
+## Rate Limiting
+
+The Njalla API is rate limited. When too many requests are sent at once it
+answers with an HTML `429 Too Many Requests` page instead of JSON. This is
+common during `terraform plan` with many records, since Terraform refreshes
+up to 10 resources in parallel.
+
+The provider handles this automatically:
+
+* At most 4 API requests are in flight at the same time.
+* Requests that get a `429`, a `5xx`, or a non-JSON response are retried up
+  to 8 times with exponential backoff (honouring `Retry-After` when present).
+* If all retries fail, the error includes the HTTP status and the start of
+  the response body, instead of
+  `invalid character '<' looking for beginning of value`.
+
+If you still hit rate limits on very large configurations, lower Terraform's
+parallelism, for example `terraform plan -parallelism=2`.
+
 ## Limitations
 
 This provider only offers as much as it is implemented in the [gonjalla][]

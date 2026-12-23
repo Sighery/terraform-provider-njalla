@@ -5,6 +5,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+
+	"github.com/Sighery/gonjalla"
 )
 
 // Provider for Njalla resources
@@ -39,6 +41,7 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 
 	if v, ok := d.GetOk("api_token"); ok {
 		token := v.(string)
+		gonjalla.Client = newRetryClient()
 		config := Config{
 			Token: token,
 		}
